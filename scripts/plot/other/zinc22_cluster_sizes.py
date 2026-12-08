@@ -30,7 +30,7 @@ def main():
     ax.plot(x / 1e6, dens * 1e6, color=C.NV)
     ax.fill_between(x / 1e6, dens * 1e6, color=C.NV, alpha=0.25, lw=0)
     ax.set_xlabel("cluster size (millions of molecules)")
-    ax.set_ylabel("density (per million)")
+    ax.set_ylabel("density")
     ax.set_xlim(0, None); ax.set_ylim(0, None)
     ax.set_title("ZINC22, 10,000 largest clusters")
     C.save(fig, "zinc22_cluster_sizes")

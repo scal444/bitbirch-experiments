@@ -1,8 +1,10 @@
 """Schematic of one round of nvMolKit's batched BitBIRCH (plots/other/.../alg_schematic.*).
 
-Toy tree: branching factor 4, a root over leaves A and B, and a batch of rows 1-6 (numbered in input order).
+Toy tree: branching factor 4, a root over leaves A and B, and a batch of molecules 1-6 (numbered in input order).
 Panels: 1 route against the snapshot, 2 per-leaf work (a group, then the rest in order, until the leaf
 overflows), 3 summaries refreshed upwards, 4 the overflowing leaf split around its least-similar pair.
+Cells: filled green = a subcluster or summary that was updated (a merge, a refresh); green outline on white = a new
+subcluster; heavy dark outline = the two seeds of the split. A dashed circle is a molecule waiting for the next round.
 No data; drawn from the algorithm in nvMolKit src/bitbirch.cu (main) and bblean csrc/bitbirch_batched.hpp.
 
   python scripts/plot/other/alg_schematic.py
@@ -30,13 +32,15 @@ CW, CH = 0.72, 0.62  # cell width, height
 BF = 4  # branching factor of the toy tree
 
 
-def cell(ax, x, y, text, new=False, seed=False):
-    ax.add_patch(Rectangle((x, y), CW, CH, facecolor=GREEN_FILL if new else GREY_FILL,
-                           edgecolor=GREEN if new else GREY, linewidth=1.6 if seed else 0.6, zorder=2))
-    ax.text(x + CW / 2, y + CH / 2, text, ha="center", va="center", fontsize=5.6, color=INK, zorder=3)
+def cell(ax, x, y, text, updated=False, created=False, seed=False):
+    face = GREEN_FILL if updated else "white" if created else GREY_FILL
+    edge = INK if seed else GREEN if (updated or created) else GREY
+    ax.add_patch(Rectangle((x, y), CW, CH, facecolor=face, edgecolor=edge,
+                           linewidth=1.0 if seed else 0.9 if created else 0.6, zorder=4 if seed else 2))
+    ax.text(x + CW / 2, y + CH / 2, text, ha="center", va="center", fontsize=5.6, color=INK, zorder=5)
 
 
-def node(ax, x, y, labels, new=(), seeds=()):
+def node(ax, x, y, labels, updated=(), created=(), seeds=()):
     """A node: a box with BF slots; cells past BF stick out of it (overflow). Returns cell centres."""
     pad = 0.08
     ax.add_patch(FancyBboxPatch((x - pad, y - pad), BF * CW + 2 * pad, CH + 2 * pad,
@@ -44,15 +48,15 @@ def node(ax, x, y, labels, new=(), seeds=()):
                                 edgecolor=GREY, linewidth=0.6, zorder=1))
     centres = []
     for i, lab in enumerate(labels):
-        cell(ax, x + i * CW, y, lab, new=lab in new, seed=lab in seeds)
+        cell(ax, x + i * CW, y, lab, updated=lab in updated, created=lab in created, seed=lab in seeds)
         centres.append((x + i * CW + CW / 2, y + CH / 2))
     return centres
 
 
-def row(ax, x, y, k, waiting=False):
-    ax.add_patch(Circle((x, y), 0.27, facecolor="white", edgecolor=GREY if waiting else INK,
-                        linewidth=0.7, linestyle=(0, (2, 1.5)) if waiting else "-", zorder=3))
-    ax.text(x, y, str(k), ha="center", va="center", fontsize=5.6, color=GREY if waiting else INK, zorder=4)
+def molecule(ax, x, y, k, waiting=False):
+    ax.add_patch(Circle((x, y), 0.27, facecolor="white", edgecolor=INK,
+                        linewidth=0.9 if waiting else 0.7, linestyle=(0, (2, 1.5)) if waiting else "-", zorder=3))
+    ax.text(x, y, str(k), ha="center", va="center", fontsize=5.6, color=INK, zorder=4)
 
 
 def link(ax, top, bottom_x, bottom_y, color=GREY, arrow=False, lw=0.6):
@@ -61,14 +65,14 @@ def link(ax, top, bottom_x, bottom_y, color=GREY, arrow=False, lw=0.6):
                                  shrinkA=0, shrinkB=0))
 
 
-def tree(ax, root_labels, leaves, root_new=(), rx=3.9, up=False):
-    """leaves: list of (x, labels, new, seeds). Root entry i points at leaf i."""
+def tree(ax, root_labels, leaves, root_updated=(), root_created=(), rx=3.9, up=False):
+    """leaves: list of (x, labels, updated, created, seeds). Root entry i points at leaf i."""
     ry, ly = 4.3, 2.2
     names = [lab[1:] for lab in root_labels]
-    rc = node(ax, rx - BF * CW / 2, ry, root_labels, new=root_new)
+    rc = node(ax, rx - BF * CW / 2, ry, root_labels, updated=root_updated, created=root_created)
     out = []
-    for (x, labels, new, seeds), (cx, cy) in zip(leaves, rc):
-        lc = node(ax, x, ly, labels, new=new, seeds=seeds)
+    for (x, labels, updated, created, seeds), (cx, cy) in zip(leaves, rc):
+        lc = node(ax, x, ly, labels, updated=updated, created=created, seeds=seeds)
         if up:
             link(ax, (x + BF * CW / 2, ly + CH + 0.08), cx, ry - 0.1, color=GREEN, arrow=True, lw=0.8)
         else:
@@ -98,37 +102,39 @@ def main():
     rows_b = [xb + 0.35 + i * 0.75 for i in range(2)]  # rows 2, 5
     ry = 0.85
 
-    # 1: every row walks down the snapshot to a leaf, in parallel
+    # 1: every molecule walks down the snapshot to a leaf, in parallel
     panel(ax1, "1  route against snapshot")
-    tree(ax1, ["rA", "rB"], [(xa, ["a1", "a2", "a3"], (), ()), (xb, ["b1", "b2"], (), ())])
+    tree(ax1, ["rA", "rB"], [(xa, ["a1", "a2", "a3"], (), (), ()), (xb, ["b1", "b2"], (), (), ())])
     for x, k in zip(rows_a, [1, 3, 4, 6]):
-        row(ax1, x, ry, k)
+        molecule(ax1, x, ry, k)
     for x, k in zip(rows_b, [2, 5]):
-        row(ax1, x, ry, k)
+        molecule(ax1, x, ry, k)
 
-    # 2: B: rows 2 and 5 both picked b1 and join it as a group; A: rows in order until the leaf overflows
-    panel(ax2, "2  per leaf: groups, then in order")
-    la, lb = tree(ax2, ["rA", "rB"], [(xa, full_a, ("a2", "a4", "a5"), ()), (xb, ["b1", "b2"], ("b1",), ())])
+    # 2: B: molecules 2 and 5 both picked b1 and join it as a group. A, in input order: 1 merges into a2, 3 and 4
+    # start a4 and a5, the leaf overflows and 6 waits
+    panel(ax2, "2  per leaf: merge or new subcluster")
+    la, lb = tree(ax2, ["rA", "rB"], [(xa, full_a, ("a2",), ("a4", "a5"), ()), (xb, ["b1", "b2"], ("b1",), (), ())])
     for x, k, target in zip(rows_a, [1, 3, 4], [la[1], la[3], la[4]]):
-        row(ax2, x, ry, k)
+        molecule(ax2, x, ry, k)
         link(ax2, (x, ry + 0.27), target[0], target[1] - CH / 2, color=GREEN, arrow=True, lw=0.7)
-    row(ax2, rows_a[3], ry, 6, waiting=True)
+    molecule(ax2, rows_a[3], ry, 6, waiting=True)
     for x, k in zip(rows_b, [2, 5]):
-        row(ax2, x, ry, k)
+        molecule(ax2, x, ry, k)
         link(ax2, (x, ry + 0.27), lb[0][0], lb[0][1] - CH / 2, color=GREEN, arrow=True, lw=0.7)
 
-    # 3: the accepted rows are added to the summaries above them
+    # 3: the accepted molecules are added to the summaries above them
     panel(ax3, "3  refresh summaries")
-    tree(ax3, ["rA", "rB"], [(xa, full_a, (), ()), (xb, ["b1", "b2"], (), ())], root_new=("rA", "rB"), up=True)
-    row(ax3, rows_a[3], ry, 6, waiting=True)
+    tree(ax3, ["rA", "rB"], [(xa, full_a, (), (), ()), (xb, ["b1", "b2"], (), (), ())], root_updated=("rA", "rB"),
+         up=True)
+    molecule(ax3, rows_a[3], ry, 6, waiting=True)
 
     # 4: A splits around its least-similar pair (a1, a5); its new sibling joins the root at the end
-    panel(ax4, "4  split; waiting rows next round")
+    panel(ax4, "4  split; route waiting molecules again")
     tree(ax4, ["rA", "rB", "rA\u2032"],
-         [(0.0, ["a1", "a2", "a3"], (), ("a1",)), (3.45, ["b1", "b2"], (), ()),
-          (6.9, ["a4", "a5"], ("a4", "a5"), ("a5",))],
-         root_new=("rA", "rA\u2032"), rx=4.9)
-    row(ax4, 6.9 + 0.35, ry, 6, waiting=True)
+         [(0.0, ["a1", "a2", "a3"], (), (), ("a1",)), (3.45, ["b1", "b2"], (), (), ()),
+          (6.9, ["a4", "a5"], (), (), ("a5",))],
+         root_updated=("rA",), root_created=("rA\u2032",), rx=4.9)
+    molecule(ax4, 6.9 + 0.35, ry, 6, waiting=True)
 
     save(fig, "alg_schematic")
 

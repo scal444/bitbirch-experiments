@@ -10,8 +10,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import moleculeace as M  # noqa: E402
 
 C = M.C
-IDX = [("ch", "Calinski-Harabasz (higher better)"), ("db", "Davies-Bouldin (lower better)"),
-       ("dunn", "Dunn (higher better)")]
+IDX = [("ch", "Calinski–Harabasz ↑"), ("db", "Davies–Bouldin ↓"), ("dunn", "Dunn ↑")]
 
 
 def main(name="CHEMBL233_Ki"):
@@ -28,9 +27,9 @@ def main(name="CHEMBL233_Ki"):
             mean, sd = g.mean(), g.std().fillna(0)
             if len(mean):
                 ax.errorbar(mean.index, mean.values, yerr=sd.values, marker=st["marker"], color=st["color"],
-                            label=st["label"], **M.mkw(p), capsize=1.2, elinewidth=0.7)
-        ax.set_xlabel("threshold"); ax.set_ylabel(lab)
-    fig.suptitle(f"Cluster validity indices vs threshold, {name}, four BitBIRCH implementations", y=1.02)
+                            label=st["label"], ls=C.LS.get(p, "-"), **M.mkw(p), capsize=1.2, elinewidth=0.7)
+        ax.set_xlabel("threshold"); ax.set_title(lab, fontsize=7)
+    C.title(fig, f"Clustering indices against threshold, MoleculeACE set {M.set_name(name)}", y=1.02)
     fig.tight_layout()
     C.legend_below(fig, axs, ncol=4, y=0.02)
     C.save(fig, f"moleculeace_indices_vs_threshold_{name}")

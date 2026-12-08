@@ -22,7 +22,7 @@ import common as C  # noqa: E402
 IMPLS = ["bblean_serial", "bblean_batched", "nvmolkit_batched", "bblean_split_merge"]
 MAIN_DS = "chembl34"  # representative library: the only one with both scaffolds and targets at full size
 PANELS = [("isim", "Within-cluster iSIM ↑", 1),
-          ("scaffold_purity", "Scaffold purity ↑", 1), ("singleton_fraction", "Singletons (%)", 100),
+          ("scaffold_purity", "Scaffold purity ↑", 1), ("singleton_fraction", "Singletons (% of molecules)", 100),
           ("scaf_ami", "AMI, scaffolds ↑", 1), ("scaf_ari", "ARI, scaffolds ↑", 1),
           ("tgt_ami", "AMI, targets ↑", 1), ("tgt_ari", "ARI, targets ↑", 1)]
 # Supplementary: every agreement score against each reference labelling
@@ -39,8 +39,7 @@ def strips(ax, d, dss, col, sc, rng):
         for j, p in enumerate(IMPLS):
             v = d[(d.dataset == ds) & (d.implementation == p)][col] * sc
             C.strip(ax, i + (j - 1.5) * W, v, C.QP[p]["color"], width=W * 0.8, s=6, rng=rng)
-    ax.set_xticks(range(len(shown)), [C.DS_NAME[ds] for ds in shown], fontsize=5.5, rotation=40, ha="right",
-                  rotation_mode="anchor")
+    ax.set_xticks(range(len(shown)), [C.DS_SHORT[ds] for ds in shown], fontsize=5.5, rotation=90)
     ax.set_xlim(-0.55, len(shown) - 0.45)
     ax.set_ylim(0, None)
 
@@ -58,9 +57,9 @@ def handles():
             for p in IMPLS]
 
 
-def legend(fig):
-    fig.legend(handles=handles(), loc="lower center", ncol=4, bbox_to_anchor=(0.5, 0.0), fontsize=6.5,
-               columnspacing=1.0)
+def legend(fig, extra=()):
+    fig.legend(handles=handles() + list(extra), loc="lower center", ncol=4 + len(extra), bbox_to_anchor=(0.5, 0.0),
+               fontsize=6.5, columnspacing=1.0)
 
 
 def main():
@@ -75,7 +74,7 @@ def main():
     fig, axs = plt.subplots(2, 4, figsize=(C.FULLW, 3.4))  # ChEMBL34; legend in the eighth slot
     for ax, (col, title, sc) in zip(axs.flat, PANELS):
         one_library(ax, d, MAIN_DS, col, sc)
-        ax.set_title(title, fontsize=7)
+        ax.set_title(title.replace(" (% ", "\n(% "), fontsize=7)
     axs.flat[-1].axis("off")
     axs.flat[-1].legend(handles=handles(), loc="center", fontsize=6.5, frameon=False, title="ChEMBL34, k = 3.5",
                         title_fontsize=7)
@@ -94,7 +93,7 @@ def main():
             if r == 0:
                 ax.set_title(C.DS_NAME[ds], fontsize=7)
             if c == 0:
-                ax.set_ylabel(title.replace(" ↑", "").replace(", ", "\n"), fontsize=6.5)
+                ax.set_ylabel(title.replace(" ↑", "").replace(", ", "\n").replace(" (% ", "\n(% "), fontsize=6.5)
     fig.tight_layout(rect=(0, 0.04, 1, 1), h_pad=0.6, w_pad=0.5)
     legend(fig)
     C.save(fig, "quality_by_library")
@@ -102,8 +101,8 @@ def main():
     fig, axs = plt.subplots(1, len(dss), figsize=(C.FULLW, 2.1))  # cluster counts
     for ax, ds in zip(axs, dss):
         one_library(ax, d, ds, "clusters", 1e-3)
-        ax.set_ylim(0, None)
-        ax.set_title(C.DS_NAME[ds], fontsize=7)
+        ax.set_ylim(0, ax.dataLim.y1 * 1.08)  # room for the top marker and error-bar cap
+        ax.set_title(C.DS_SHORT[ds], fontsize=7)
     axs[0].set_ylabel("clusters (thousands)")
     fig.tight_layout(rect=(0, 0.1, 1, 1), w_pad=0.6)
     legend(fig)
@@ -118,7 +117,7 @@ def main():
             if c == 0:
                 ax.set_ylabel(rname, fontsize=7)
     fig.tight_layout(rect=(0, 0.05, 1, 1), h_pad=1.0, w_pad=0.4)
-    legend(fig)
+    legend(fig, [Line2D([], [], color=C.INK, lw=1.2, label="mean and 95 % interval")])
     C.save(fig, "quality_all_scores")
 
 

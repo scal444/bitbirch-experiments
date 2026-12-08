@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import common as C  # noqa: E402
 
 KS = (3, 3.5, 4)  # the settings every implementation ran (ChEMBL34's wider k scan is in quality_vs_k_chembl34)
-REFS = [("scaf_ami", "AMI vs scaffolds"), ("tgt_ami", "AMI vs targets")]
+REFS = [("scaf_ami", "AMI, scaffolds"), ("tgt_ami", "AMI, targets")]
 
 
 def main():
@@ -34,7 +34,7 @@ def main():
                 C.errbar(ax, s.clusters_mean / 1e3, s[col + "_mean"], s[col + "_min"], s[col + "_max"], p)
             ax.set_xlabel("clusters (thousands)")
             ax.set_ylabel(lab)
-        fig.suptitle(f"Agreement with references vs cluster count, {C.DS_NAME[ds]} (k = 3, 3.5, 4)", y=1.03)
+        C.title(fig, f"AMI against the number of clusters, {C.DS_NAME[ds]}, k = 3, 3.5 and 4")
         fig.tight_layout()
         C.legend_below(fig, axs, ncol=2, y=0.02)
         C.save(fig, f"ami_vs_clusters_{ds}")

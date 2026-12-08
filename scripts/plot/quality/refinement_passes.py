@@ -22,9 +22,10 @@ from matplotlib.lines import Line2D  # noqa: E402
 import common as C  # noqa: E402
 from quality import PANELS  # noqa: E402
 
-COLS = [("isim", "within-cluster iSIM"), ("scaffold_purity", "scaffold purity"), ("scaf_ami", "AMI vs scaffolds"),
-        ("tgt_ami", "AMI vs targets")]
-PROC = {"rc0": "recluster x10", "rc1": r"recluster (+$\sigma$) x5", "ref": "refine largest x5"}
+COLS = [("isim", "within-cluster iSIM"), ("scaffold_purity", "scaffold purity"), ("scaf_ami", "AMI, scaffolds"),
+        ("tgt_ami", "AMI, targets")]
+PROC = {"rc0": "Ten reclustering passes", "rc1": "Five reclustering passes, threshold raised by σ each pass",
+        "ref": "Five refinements of the largest cluster"}
 
 
 def load():
@@ -50,11 +51,19 @@ def draw(axs_row, d, ds, cols, lab):
             if s.empty or s[col].isna().all():
                 continue
             st = lab[p]
-            ax.plot(s.clusters / 1e3, s[col], color=st["color"], marker=st["marker"], ms=3, label=st["label"])
+            ax.plot(s.clusters / 1e3, s[col], color=st["color"], marker=st["marker"], ms=3, ls=C.LS.get(p, "-"),
+                    label=st["label"])
             ax.plot(s.clusters.iloc[:1] / 1e3, s[col].iloc[:1], ls="none", marker=st["marker"], ms=5,
                     markerfacecolor="white", color=st["color"])
         C.logx_plain(ax)
         ax.set_ylabel(ylab)
+
+
+def legend(fig, axs, y):
+    """Implementations below the panels, plus the open marker of the unrefined clustering."""
+    hs, ls = axs[0, 0].get_legend_handles_labels()
+    hs.append(Line2D([], [], marker="o", ls="none", ms=5, mfc="white", color=C.INK, label="before refinement"))
+    fig.legend(handles=hs, loc="upper center", bbox_to_anchor=(0.5, y), ncol=len(hs))
 
 
 def si_figure(d):
@@ -77,22 +86,24 @@ def si_figure(d):
                     lo = np.maximum(lo, 0)
                 col_ = C.QP[p]["color"]
                 ax.fill_between(its, lo, hi, color=col_, alpha=0.18, lw=0, zorder=1)
-                ax.plot(its, m, color=col_, lw=0.9, marker="o", ms=2, zorder=2)
+                ax.plot(its, m, color=col_, lw=0.9, ls=C.LS.get(p, "-"), marker="o", ms=2, zorder=2)
                 ax.plot(its[:1], m[:1], ls="none", marker="o", ms=3.5, mfc="white", color=col_, zorder=3)
             ax.set_xticks([0, 5, 10], ["0", "5", "10"] if r == len(dss) - 1 else [])
             ax.grid(axis="x", visible=False)
             ax.tick_params(labelsize=5)
             if r == 0:
-                ax.set_title(title.replace("Within-cluster ", "Within-cluster\n").replace(", ", ",\n"), fontsize=6.5)
+                ax.set_title(title.replace("Within-cluster ", "Within-cluster\n").replace(", ", ",\n").replace(" (% ", "\n(% "), fontsize=6.5)
             if c == 0:
-                ax.set_ylabel(f"{C.DS_NAME[ds]}\n(n = {g.seed.nunique()})", fontsize=6.5, fontweight="bold")
+                ax.set_ylabel(f"{C.DS_NAME[ds]}\n({g.seed.nunique()} input orders)", fontsize=6.5, fontweight="bold")
     for c in range(len(PANELS)):  # pass labels on the lowest visible panel of each column
         vis = [r for r in range(len(dss)) if axs[r, c].axison]
         if vis:
-            axs[vis[-1], c].set_xticks([0, 5, 10], ["0", "5", "10"]); axs[vis[-1], c].set_xlabel("pass", fontsize=6)
-    hs = [Line2D([], [], marker="o", lw=0.8, ms=4, color=C.QP[p]["color"], label=C.QP[p]["label"]) for p in impls]
+            axs[vis[-1], c].set_xticks([0, 5, 10], ["0", "5", "10"]); axs[vis[-1], c].set_xlabel("refinement pass", fontsize=6)
+    hs = [Line2D([], [], marker="o", lw=0.8, ls=C.LS.get(p, "-"), ms=4, color=C.QP[p]["color"], label=C.QP[p]["label"])
+          for p in impls]
+    hs.append(Line2D([], [], marker="o", ls="none", ms=4, mfc="white", mew=1.0, color=C.INK, label="before refinement"))
     fig.tight_layout(rect=(0, 0.035, 1, 1), h_pad=0.5, w_pad=0.3)
-    fig.legend(handles=hs, loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.0), fontsize=6.5)
+    fig.legend(handles=hs, loc="lower center", ncol=4, bbox_to_anchor=(0.5, 0.0), fontsize=6.5)
     C.save(fig, "refinement_passes_all")
 
 
@@ -107,6 +118,7 @@ def main():
     for proc in ("rc0", "rc1", "ref"):
         q = d[(d.proc == proc) | (d.it == 0)]
         q = q[q.proc == proc]
+        sep = "\n" if proc == "rc1" else " "  # the long rc1 title takes two lines
         # one figure per dataset and one with every dataset
         dss = [ds for ds in C.DS_ORDER if ds in set(q.dataset)]
         for ds in dss:
@@ -115,25 +127,28 @@ def main():
             draw(axs[0], q, ds, cols, lab)
             for ax in axs[0]:
                 ax.set_xlabel("clusters (thousands)")
-            fig.suptitle(f"Quality along bblean refinement ({PROC[proc]}), {C.DS_NAME[ds]}, k = 3.5", y=1.04)
+            C.title(fig, f"{PROC[proc]}:{sep}{C.DS_NAME[ds]}, k = 3.5, input order 0",
+                    y=1.09 if proc == "rc1" else 1.04)
             fig.tight_layout()
-            C.legend_below(fig, axs, ncol=3, y=0.02)
+            legend(fig, axs, 0.02)
             C.save(fig, f"refinement_passes_{proc}_{ds}")
         if proc == "rc0":
             continue  # every library for rc0: si_figure() (refinement_passes_all)
         fig, axs = plt.subplots(len(dss), len(COLS), figsize=(C.FULLW, 1.45 * len(dss) + 0.4), squeeze=False)
-        for i, ds in enumerate(dss):
+        for i, ds in enumerate(dss):  # rows = libraries, columns = measures, each panel its own ranges
             draw(axs[i], q, ds, COLS, lab)
-            for ax in axs[i]:
-                ax.set_title(C.DS_NAME[ds], fontsize=7)
+            for ax, (_, name) in zip(axs[i], COLS):
+                ax.set_xlabel("clusters (thousands)", fontsize=6.5)
+                ax.set_ylabel("")
+                if i == 0:
+                    ax.set_title(name, fontsize=7)
+            axs[i, 0].set_ylabel(C.DS_NAME[ds], fontsize=7, fontweight="bold")
             if q[q.dataset == ds].tgt_ami.isna().all():
                 axs[i, 3].set_visible(False)
-        for ax in axs[-1]:
-            ax.set_xlabel("clusters (thousands)")
-        fig.suptitle(f"Quality along bblean refinement ({PROC[proc]}), k = 3.5, input order 0", y=1.0)
+        C.title(fig, f"{PROC[proc]}:{sep}k = 3.5, input order 0", y=1.0)
         fig.tight_layout(h_pad=0.8)
         fig.align_ylabels(axs[:, 0])
-        C.legend_below(fig, axs, ncol=3, y=0.005)
+        legend(fig, axs, 0.005)
         C.save(fig, f"refinement_passes_{proc}_all")
 
 

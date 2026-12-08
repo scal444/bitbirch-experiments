@@ -36,13 +36,13 @@ def size_panel(ax, m, col, unit):
         if g.empty:
             continue
         st = C.PP[p]
-        ax.plot(g.n / 1e6, g[col], color=st["color"], marker="o", ms=3)
+        ax.plot(g.n / 1e6, g[col], color=st["color"], marker="o", ms=3, ls=C.LS.get(p, "-"))
         x, y = g.n.iloc[-1] / 1e6, g[col].iloc[-1]
         last[p] = (x, y)
         val = C.fmt_s(y) if unit == "s" else f"{y:,.0f} GiB" if y >= 10 else f"{y:.1f} GiB"
         items.append((x, y, f"{st['label']}  {val}", st["color"]))
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlim(8, 1800)
+    ax.set_xlim(8, 125)
     ax.set_xticks([10, 25, 50, 101.27], ["10", "25", "50", "101"]); ax.minorticks_off()
     ax.set_xlabel("molecules (millions)")
     return items, last
@@ -58,31 +58,32 @@ def workers_panel(ax, perf, ds, loglog=False):
     for g, p in ((g_m, "bblean_split_merge"), (g_b, "bblean_batched")):
         if len(g):
             st = C.PP[p]
-            ax.plot(g.threads, g.seconds, color=st["color"], marker="o", ms=3)
+            ax.plot(g.threads, g.seconds, color=st["color"], marker="o", ms=3, ls=C.LS.get(p, "-"))
             items.append((g.threads.iloc[-1], g.seconds.iloc[-1], f"{st['label']}  {C.fmt_s(g.seconds.iloc[-1])}",
                           st["color"]))
     if len(gpu):
         v = gpu.seconds.min()
-        ax.plot([1, 72], [v, v], color=C.NV, lw=1.2, ls="--")
+        ax.plot([1, 72], [v, v], color=C.NV, lw=1.2)  # solid: dashed is split-merge
         items.append((72, v, f"{C.PP['nvmolkit_batched']['label']}  {C.fmt_s(v)}", C.NV))
     if len(ser):
         v = ser.seconds.min()
-        ring = dict(mfc="none", mew=1.2, ms=7, zorder=2)
-        ax.plot([1], [v], marker="o", color=C.BB_SER, ls="none", **ring)  # ring: the 1-worker points stay visible
+        ax.plot([1], [v], marker="o", color=C.BB_SER, ls="none", ms=5, mec=C.SURFACE, mew=0.8, zorder=4)
         ax.annotate(f"{C.PP['bblean_serial']['label']}  {C.fmt_s(v)}", (1, v), xytext=(12, 12),
                     textcoords="offset points",
                     color=C.BB_SER, fontsize=6.5, fontweight="bold", va="center",
                     arrowprops=dict(arrowstyle="-", color=C.BB_SER, lw=0.6, shrinkA=0, shrinkB=3))
     ax.set_xlabel("CPU threads / processes")
     if loglog:
-        ax.set_xscale("log"); ax.set_xlim(0.8, 400)
+        ax.set_xscale("log"); ax.set_xlim(0.8, 90)
         C.plain_log(ax, axis="x", ticks=(1, 2, 4, 8, 16, 36, 72))
         ax.set_yscale("log")
-        lo, hi = ax.get_ylim(); ax.set_ylim(lo, hi * 2.2)
+        lo, hi = ax.get_ylim()
+        lo = max(t for t in (0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50) if t <= lo)  # start at a tick below the lowest line
+        ax.set_ylim(lo, hi * 2.2)
         C.plain_log(ax)
         ax.set_title(f"{C.PERF_DS[ds]}, log-log axes")
     else:
-        ax.set_xlim(-1, 120)
+        ax.set_xlim(-1, 75)
         ax.set_xticks([1, 16, 36, 72])
         ax.set_ylim(0, None)
         ax.set_title(f"{C.PERF_DS[ds]}, linear axes")
@@ -98,9 +99,8 @@ def main():
     m = C.main_setting(zinc.dropna(subset=["n"]))
     fig, ax = plt.subplots(figsize=(C.COLW, 2.6))  # time against size
     items, last = size_panel(ax, m, "seconds", "s")
-    ax.set_xlim(8, 1500)
     ax.set_ylim(1, 5000); C.plain_log(ax)
-    ax.set_ylabel("seconds"); ax.set_title("ZINC20 subsets")
+    ax.set_ylabel("seconds"); ax.set_title("Wall time, ZINC20 subsets")
     C.end_labels(ax, items, fontsize=6)
     fig.tight_layout()
     C.save(fig, "time_vs_size_zinc20")
@@ -119,7 +119,7 @@ def main():
     g = mm.implementation == "nvmolkit_batched"
     mm.loc[g, "peak_gib"] = mm.loc[g, "peak_gib"] + mm.loc[g, "gpu_input_gib"]
     items, _ = size_panel(ax, mm, "peak_gib", "GiB")
-    ax.set_ylim(1, 100); C.plain_log(ax)
+    ax.set_ylim(2, 50); C.plain_log(ax)
     ax.set_ylabel("peak memory (GiB)"); ax.set_title("Peak memory, ZINC20 subsets")
     C.end_labels(ax, items)
     fig.tight_layout()

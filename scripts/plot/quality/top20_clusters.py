@@ -37,15 +37,15 @@ def main():
             s = t[t.implementation == p].sort_values("rank")
             ax.bar(s["rank"], s["size"], width=0.8, color=C.QP[p]["color"], alpha=0.35)
             ax.bar(s["rank"], s["unique_scaffolds"], width=0.5, color=C.QP[p]["color"])
-            ax.set_title(C.panel_label(p), fontsize=6.5,
-                         color=C.QP[p]["color"] if p != "bblean_split_merge" else C.BB_SER_REF)
+            ax.set_title(C.panel_label(p), fontsize=6.5, color=C.QP[p]["color"])
             ax.set_xlabel("cluster rank")
             ax.set_ylim(0, ymax)
             ax.set_xticks([1, 5, 10, 15, 20])
             if i:
                 ax.tick_params(labelleft=False)
-        axs[0].set_ylabel("molecules")
-        fig.legend([Patch(color="0.45", alpha=0.35), Patch(color="0.45")], ["members", "unique scaffolds"],
+        axs[0].set_ylabel("molecules or scaffolds")
+        C.thousands(axs[0].yaxis)
+        fig.legend([Patch(color="0.45", alpha=0.35), Patch(color="0.45")], ["molecules", "unique scaffolds"],
                    loc="upper center", bbox_to_anchor=(0.5, 0.49), ncol=2)
         ax = fig.add_subplot(gs[1, :])
         b = bins[(bins.dataset == ds) & (bins.k == k)]
@@ -59,11 +59,11 @@ def main():
         ax.set_yscale("log")
         ax.set_ylim(bottom=0.5)
         C.plain_log(ax, ticks=(1, 10, 100, 1000, 10000, 100000, 1000000))
-        ax.set_xticks(range(len(BINS)), [f"> {x:,}" for x in BINS])
+        ax.set_xticks(range(len(BINS)), ["all"] + [f"> {x:,}" for x in BINS[1:]])
         ax.set_xlabel("cluster size (members)")
         ax.set_ylabel("clusters")
         ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
-        fig.suptitle(f"20 largest clusters and clusters above each size, {C.DS_NAME[ds]}, k = {k:g}", y=1.03)
+        C.title(fig, f"20 largest clusters and clusters above each size, {C.DS_NAME[ds]}, k = {k:g}")
         C.save(fig, f"top20_clusters_{ds}_k{k:g}")
 
 

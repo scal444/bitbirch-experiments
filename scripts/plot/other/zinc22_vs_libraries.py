@@ -58,7 +58,7 @@ def main():
         s = top[key]
         a2.plot(s.index, s.values, marker="o", color=COLORS[key], label=NAMES[key])
     a1.set_xticks(range(len(METRICS)), [lab for _, lab in METRICS])
-    a1.set_ylabel("value")
+    a1.set_ylabel("iSIM or purity")
     a1.set_title("Whole clustering")
     a2.set_xscale("log")
     a2.set_xticks([5, 20, 100, 1000], ["5", "20", "100", "1000"])
@@ -66,7 +66,6 @@ def main():
     a2.set_xlabel("largest clusters taken")
     a2.set_ylabel("within-cluster iSIM")
     a2.set_title("Largest clusters")
-    fig.suptitle("nvMolKit batched (GPU): ZINC22 12.16B against three smaller libraries, k = 3.5", y=1.03)
     fig.tight_layout()
     C.legend_below(fig, [a1], ncol=4, y=0.02)
     C.save(fig, "zinc22_vs_libraries")

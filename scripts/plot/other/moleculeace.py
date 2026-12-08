@@ -16,9 +16,13 @@ import common as C  # noqa: E402
 
 F = C.P.MOLECULEACE / "moleculeace_indices.csv"
 QSTYLE = {"bblean_serial": C.QP["bblean_serial"],
-          "bblean_split_merge": dict(C.QP["bblean_split_merge"], label=f"{C.PAR_NAME} (P=10)"),
+          "bblean_split_merge": dict(C.QP["bblean_split_merge"], label=f"{C.PAR_NAME} (10 files)"),
           "bblean_batched": C.QP["bblean_batched"], "nvmolkit_batched": C.QP["nvmolkit_batched"]}
 
+def set_name(name):
+    """MoleculeACE set id as written in figures: CHEMBL262_Ki -> CHEMBL262 (Ki)."""
+    target, _, measure = name.partition("_")
+    return f"{target} ({measure})" if measure else target
 
 
 def mkw(p, ms=3):

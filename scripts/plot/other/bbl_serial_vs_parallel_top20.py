@@ -34,11 +34,12 @@ def main(k=3.5):
             axs[0, j].set_title(C.panel_label(p), fontsize=6.5)
             axs[1, j].set_xlabel("cluster rank")
             axs[1, j].set_xticks([1, 5, 10, 15, 20])
-            axs[1, j].set_ylim(0, 1)
         axs[0, 0].set_ylabel("molecules")
+        C.thousands(axs[0, 0].yaxis)
         axs[1, 0].set_ylabel("within-cluster\niSIM")
+        axs[1, 0].margins(y=0.2)  # keep the markers inside the panel
         fig.align_ylabels(axs[:, 0])
-        fig.suptitle(f"20 largest clusters, {C.DS_NAME[ds]}, k = {k:g} (bf 1024, one input order)", y=0.99)
+        C.title(fig, f"20 largest clusters, {C.DS_NAME[ds]}, k = {k:g}, input order 0", y=0.99)
         fig.tight_layout(h_pad=0.4)
         C.save(fig, f"bbl_serial_vs_parallel_top20_{ds}")
 

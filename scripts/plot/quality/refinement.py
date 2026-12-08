@@ -45,10 +45,11 @@ def main():
                                             shrinkA=4, shrinkB=4), zorder=2)
         ax.set_xticks([]); ax.set_xlim(-0.6, len(IMPLS) - 0.4)
         ax.grid(axis="x", visible=False)
-        ax.set_title(title, fontsize=7)
+        ax.set_title(title.replace(" (% ", "\n(% "), fontsize=7)
     hs = [Line2D([], [], marker="o", ls="none", color=style[p][0], ms=5, label=style[p][1]) for p in IMPLS]
-    hs += [Line2D([], [], marker="o", ls="none", color="0.35", mfc="white", mew=1.2, ms=5, label="before refinement"),
-           Line2D([], [], marker="o", ls="none", color="0.35", ms=5, label=f"after {ITER} recluster passes")]
+    # black, so the before/after key is not read as the grey split-merge series
+    hs += [Line2D([], [], marker="o", ls="none", color=C.INK, mfc="white", mew=1.2, ms=5, label="before refinement"),
+           Line2D([], [], marker="o", ls="none", color=C.INK, ms=5, label=f"after {ITER} recluster passes")]
     axs.flat[-1].axis("off")
     axs.flat[-1].legend(handles=hs, loc="center", fontsize=6.5, frameon=False, title=f"{C.DS_NAME[MAIN_DS]}, k = 3.5",
                         title_fontsize=7)

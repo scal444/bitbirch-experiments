@@ -42,8 +42,9 @@ NEUTRAL, NEUTRAL2, NEUTRAL3 = "#4b6a88", "#9a9893", "#2f2e2b"  # non-method seri
 PAR_NAME = "bblean split-merge"  # bblean's `bb multiround`
 OURS_NAME = "bblean batched"  # nvMolKit's batched algorithm in bblean, multithreaded CPU
 GPU_NAME = "nvMolKit batched (GPU)"
+LS = {"bblean_split_merge": "--"}  # split-merge lines are dashed, to tell the two orange (pre-existing bblean) methods apart
 QP = {  # quality figures: style per implementation
-    "bblean_serial": dict(label="bblean serial", color=BB_SER, ref=BB_SER_REF, marker="o", hollow=True),
+    "bblean_serial": dict(label="bblean serial", color=BB_SER, ref=BB_SER_REF, marker="o", hollow=False),
     "bblean_split_merge": dict(label=PAR_NAME, color=BB_PAR, ref=BB_PAR_REF, marker="o", hollow=False),
     "nvmolkit_batched": dict(label=GPU_NAME, color=NV, ref=NV_REF, marker="o", hollow=False),
     "bblean_batched": dict(label=OURS_NAME, color=OURS, ref=OURS, marker="o", hollow=False),
@@ -80,6 +81,17 @@ def plain_log(ax, axis="y", ticks=(0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200,
     a.set_major_locator(FixedLocator([t for t in ticks if lo <= t <= hi]))
     a.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.10g}"))
     a.set_minor_locator(NullLocator()); a.set_minor_formatter(NullFormatter())
+
+
+def thousands(axis):
+    """Tick labels of this axis with thousands separators (10,000)."""
+    from matplotlib.ticker import FuncFormatter
+    axis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.10g}"))
+
+
+def title(fig, text, y=1.03):
+    """Figure title: bold, left-aligned (as the panel titles)."""
+    fig.suptitle(text, x=0.01, y=y, ha="left", fontsize=8.5, fontweight="bold")
 
 
 def fmt_s(v):
@@ -320,7 +332,7 @@ def errbar(ax, x, mean, lo, hi, p, impls=QP, line=True, **kw):
         scale = kw.pop("ms", kw.pop("markersize", plt.rcParams["lines.markersize"])) / 4
         kw = {**overlay(p, scale), **kw}
     ax.errorbar(x, mean, yerr=yerr, color=st["color"], marker=st["marker"], label=st["label"],
-                linestyle="-" if line else "none", capsize=1.5, elinewidth=0.8, **kw)
+                linestyle=LS.get(p, "-") if line else "none", capsize=1.5, elinewidth=0.8, **kw)
 
 
 def legend_below(fig, axes, ncol=3, y=0.0):
@@ -373,13 +385,19 @@ def main_setting(perf):
 
 
 def logx_plain(ax):
-    """Log x axis with plain number tick labels at 1, 2, 5 x 10^n (no 3x10^1 style labels)."""
-    from matplotlib.ticker import FuncFormatter, LogLocator, MaxNLocator, NullFormatter
+    """Log x axis with plain number tick labels at 1, 2, 5 x 10^n (and 3 x 10^n where the 2 and 3 labels are at least
+    16 points apart); a range under a factor of 4 stays linear (a log axis has too few round ticks there)."""
+    from matplotlib.ticker import FuncFormatter, LogLocator, MaxNLocator, NullLocator
     ax.set_xscale("log")
     lo, hi = ax.get_xlim()
-    ax.xaxis.set_major_locator(MaxNLocator(4) if hi / lo < 4 else LogLocator(base=10, subs=(1, 2, 5)))
-    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
-    ax.xaxis.set_minor_formatter(NullFormatter())
+    if hi / lo < 4:
+        ax.set_xscale("linear")
+        ax.xaxis.set_major_locator(MaxNLocator(4, min_n_ticks=3))
+    else:
+        gap = np.log10(1.5) / np.log10(hi / lo) * ax.get_window_extent().width * 72 / ax.figure.dpi
+        ax.xaxis.set_major_locator(LogLocator(base=10, subs=(1, 2, 3, 5) if gap >= 16 else (1, 2, 5)))
+        ax.xaxis.set_minor_locator(NullLocator())
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,g}"))
 
 
 def refine_mr_p():

@@ -26,11 +26,12 @@ def main(name="CHEMBL262_Ki"):
         for p, st in M.QSTYLE.items():
             s = d[(d.implementation == p) & (d.min_size == m)].groupby("threshold").clusters_kept.mean()
             if len(s):
-                ax.plot(s.index, s.values, marker=st["marker"], color=st["color"], label=st["label"], **M.mkw(p))
+                ax.plot(s.index, s.values, marker=st["marker"], color=st["color"], label=st["label"],
+                        ls=C.LS.get(p, "-"), **M.mkw(p))
         ax.set_title(f"{m}+ members", fontsize=7)
         ax.set_xlabel("threshold")
-    axs[0, 0].set_ylabel("clusters with at least\nthat many members")
-    fig.suptitle(f"Cluster counts vs threshold, {name}, four BitBIRCH implementations", y=1.02)
+    axs[0, 0].set_ylabel("clusters")
+    C.title(fig, f"Clusters of at least a given size against threshold, MoleculeACE set {M.set_name(name)}", y=1.02)
     fig.tight_layout()
     C.legend_below(fig, axs, ncol=4, y=0.02)
     C.save(fig, f"moleculeace_clusters_vs_threshold_{name}")
