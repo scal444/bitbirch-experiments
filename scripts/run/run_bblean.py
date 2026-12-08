@@ -6,7 +6,8 @@
 bblean_serial imports bblean from the build at BB_BBLEAN_TREE, bblean_batched from the build at BB_BBLEAN_BATCHED
 (see setup/). Branching factor 1024.
 Defaults: every k in {3, 3.5, 4} and every input order (seed) of the dataset (scripts/common/paths.py).
-Writes BB_OUT/labels/DS/{bblean_tree|bblean_batched}/kK/sSEED.npy (+ .json with threshold, seconds, peak memory).
+Writes BB_OUT/labels/DS/{bblean_tree|bblean_batched}/kK/sSEED.npy (+ .json with threshold, seconds, peak memory);
+bblean_batched at a batch size other than 4096 goes to its own folder, bblean_batched_bs<B>.
 Labels: cluster i = i-th entry of get_cluster_mol_ids(), mapped back to the original row order.
 """
 import argparse
@@ -36,7 +37,7 @@ sys.path.insert(0, str(P.path("BB_BBLEAN_TREE" if a.mode == "bblean_serial" else
 import bblean  # noqa: E402
 import numpy as np  # noqa: E402
 
-method = label_folder(a.mode)
+method = label_folder(a.mode, batch_size=a.batch_size)
 d = P.DATASETS[a.ds]
 fps = np.load(d["fps"])
 n = len(fps)

@@ -36,6 +36,11 @@ at the top. Labels go to `BB_OUT/labels/`.
 machine. Rows are appended to
 `data/timing/timings.csv`; `finalize` writes `scaling_exponents.csv`.
 
+`bash scripts/run/run_batch_size_scan.sh [stages]` (stages: `labels metrics timing`): the batch-size scan of the
+two batched implementations on one library (`DS`, default ChEMBL34; `BATCH_SIZES`, `ORDERS`, `THREADS` at the top).
+Labels at a batch size other than 4096 go to `BB_OUT/labels/<library>/<label folder>_bs<B>/`; tables to
+`data/batch_size/` (`quality.csv`, `agreement.csv`, `timings.csv`). Its timing stage also wants an idle machine.
+
 Single runs, e.g. ChEMBL34 at k = 3.5, input order 0:
 
 ```
@@ -53,14 +58,14 @@ python scripts/run/perf_run.py nvmolkit_batched chembl34 --repeats 2   # one tim
   `implementations.py` (the four names and their label folders), `partitions.py` (compare two labellings).
 - `data/`: fingerprint and scaffold prep (`docs/DATA.md`); `zinc22_export.py` copies the small ZINC22 run summaries
   into `data/zinc22/`.
-- `run/`: the two drivers above; `run_bblean.py`, `run_bblean_multiround.py`, `run_nvmolkit.py` (labels);
+- `run/`: the three drivers above; `run_bblean.py`, `run_bblean_multiround.py`, `run_nvmolkit.py` (labels);
   `run_moleculeace.py`; `check_batched_vs_nvmolkit.py` (bblean batched and nvMolKit batched must give the same
   clusters); timing helpers `perf.py` (timing sets), `perf_inputs.py`,
   `perf_run.py` (one timed run), `perf_finalize.py`.
 - `metrics/`: `thresholds.py`; `metrics.py` (quality against chemistry, the main quality measure, GPU);
   `agreement.py` (agreement between runs, GPU); `ext_metrics.py` (torch ARI/AMI, matches scikit-learn);
   `validate_metrics.py`; `combine_quality.py`; `top_clusters.py`; `paper_indices.py` and `moleculeace_metrics.py`
-  (BitBIRCH-paper indices).
+  (BitBIRCH-paper indices); `batch_size_scan.py` (quality and agreement per batch size).
 - `refinement/`: bblean's refinement on each implementation's tree: `run_refine.py`, `analyze.py`, `summarize.py`,
   `plot.py` (working figures, outside the repo).
 - `plot/`: `make_all.py` (combined tables, every figure as PNG, `plots/INDEX.md`); `common.py` (colours, loaders, and

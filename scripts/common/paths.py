@@ -54,6 +54,7 @@ MOLECULEACE = RES_DATA / "moleculeace"    # MoleculeACE runs and indices
 ZINC22 = RES_DATA / "zinc22"              # the 12.16 billion molecule ZINC22 run
 THRESHOLDS = RES_DATA / "thresholds"      # isim_sigma.json: iSIM and sigma per library
 CHECKS = RES_DATA / "checks"              # runs that must give identical clusters do
+BATCH_SIZE = RES_DATA / "batch_size"      # batch-size scan of the two batched implementations
 
 
 BF = 1024

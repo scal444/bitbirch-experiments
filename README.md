@@ -34,7 +34,8 @@ just the molecules in the 20 and 50 largest clusters.
    bash scripts/run/run_quality_all.sh   # labels, quality metrics, MoleculeACE, refinement
    bash scripts/run/run_timings.sh       # time and peak memory; use an otherwise idle machine
    ```
-   Each takes many hours at full size. Both take stage names to run only part. The quality script skips outputs
+   `bash scripts/run/run_batch_size_scan.sh` adds the batch-size scan of the two batched implementations on one
+   library (about two hours). The first two take many hours at full size. All three take stage names to run only part. The quality script skips outputs
    that already exist; the timing script appends a row per run. A failed step doesn't stop either script; the
    failures are listed at the end and the script exits non-zero. Stages and single-run commands:
    [`scripts/README.md`](scripts/README.md).

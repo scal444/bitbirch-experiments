@@ -3,7 +3,7 @@
   python scripts/run/run_nvmolkit.py DS [K ...] [--seeds 0 1] [--batch-size 4096] [--repeats 1]
 
 Writes BB_OUT/labels/DS/nvmolkit_main/kK/sSEED.npy (+ .json with threshold, seconds, GPU memory and the nvMolKit
-commit). Branching factor 1024. Times only the clustering call on a GPU-resident input.
+commit); a batch size other than 4096 goes to its own folder, nvmolkit_main_bs<B>. Branching factor 1024. Times only the clustering call on a GPU-resident input.
 """
 import argparse
 import ctypes
@@ -55,7 +55,7 @@ words = np.ascontiguousarray(np.load(d["fps"])).view(np.int32)
 n = len(words)
 for k in a.ks:
     for s in a.seeds if a.seeds is not None else d["seeds"]:
-        out = P.label_path(a.ds, label_folder("nvmolkit_batched"), k, s)
+        out = P.label_path(a.ds, label_folder("nvmolkit_batched", batch_size=a.batch_size), k, s)
         if out.exists() and not a.force:
             continue
         perm = P.perm(n, s)

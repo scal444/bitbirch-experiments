@@ -203,6 +203,15 @@ FIGURES = [
      "data/refinement/quality_chembl34.csv"),
     ("refinement_passes_all", "quality/secondary",
      "Quality against the refinement pass (recluster, no threshold increase) for every library, all input orders", _R),
+    ("batch_size_quality_<ds>", "quality/secondary",
+     "Batch-size scan of the two batched implementations (identical clusters at every batch size), ChEMBL34, k = 3.5: "
+     "clusters, singletons, iSIM, scaffold purity and AMI with scaffolds and targets against the batch size; mean and "
+     "95 % interval over input orders; bblean serial (no batch size) as a line with its 95 % interval as a band",
+     "data/batch_size/quality.csv; data/quality/by_run"),
+    ("batch_size_agreement_<ds>", "quality/secondary",
+     "Batch-size scan: AMI between bblean serial and batched runs on different input orders against the batch size "
+     "(all molecules, 20 and 50 largest clusters); mean and 95 % interval over pairs of orders; the floor (bblean "
+     "serial against itself) as a line and band", "data/batch_size/agreement.csv; data/quality/agreement.csv"),
     ("quality_vs_k_<ds>", "quality/extra", "Quality against k for one library, one dot per input order", _Q),
     ("quality_all_scores", "quality/extra",
      "AMI, ARI, homogeneity, completeness and V-measure against scaffolds and targets, every library", _Q),
@@ -229,6 +238,12 @@ FIGURES = [
      "Clustering time against CPU threads / processes on Enamine 10M, linear and log-log axes", _T),
     ("time_vs_workers_chembl34", "timing/secondary", "Clustering time against CPU threads / processes on ChEMBL34", _T),
     ("memory_zinc20", "timing/secondary", "Peak memory against size, ZINC20 subsets", _T),
+    ("batch_size_time_<ds>", "timing/secondary",
+     "Wall time against the batch size on ChEMBL34 (input order 0): nvMolKit batched, bblean batched at 36 threads; "
+     "bblean serial (no batch size) as a line", "data/batch_size/timings.csv; data/timing/timings.csv"),
+    ("batch_size_memory_<ds>", "timing/secondary",
+     "Peak memory against the batch size on ChEMBL34: GPU pool plus input for nvMolKit batched, host peak for bblean "
+     "batched", "data/batch_size/timings.csv"),
     ("zinc22_cluster_sizes", "other/primary",
      "Sizes of the 10,000 largest clusters of the 12.16 billion molecule ZINC22 run (nvMolKit batched)",
      "data/zinc22/largest_cluster_sizes.csv"),
