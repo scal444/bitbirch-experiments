@@ -2,10 +2,11 @@
 
   batch_size_chembl34   three panels on one batch-size axis: within-cluster iSIM, scaffold purity, wall time
 
-iSIM and scaffold purity: mean and 95 % interval over input orders. bblean batched and nvMolKit batched give the same
-clusters at every batch size (`same_partition` in the table), so their points coincide (ring under dot). bblean
-serial has no batch size: its mean is a horizontal line, its 95 % interval a band (quality panels only).
-Wall time: input order 0, nvMolKit batched (GPU) and bblean batched (CPU threads). Only measured runs are drawn.
+iSIM and scaffold purity: mean and 95 % interval over input orders, from the nvMolKit batched labels. bblean batched
+gives the same clusters at every batch size and input order (`same_partition` in the table), so it has no series of
+its own there. bblean serial has no batch size: its mean is a horizontal line, its 95 % interval a band.
+Wall time: input order 0, nvMolKit batched (GPU) and bblean batched (CPU threads), mean and 95 % interval over the
+timed repeats. Only measured runs are drawn.
 Data: data/batch_size/quality.csv (scripts/metrics/batch_size_scan.py), data/batch_size/timings.csv
 (scripts/run/run_batch_size_scan.sh timing); bblean serial from data/quality/by_run.
 """
@@ -51,8 +52,8 @@ def main():
         groups = {b: g[col] for b, g in d.groupby("batch_size")}
         xs = sorted(groups)
         stats = [C.mean_ci(groups[x]) for x in xs]
-        for p in BATCHED:
-            C.errbar(ax, xs, [s[0] for s in stats], [s[1] for s in stats], [s[2] for s in stats], p, lw=0.9)
+        ax.errorbar(xs, [s[0] for s in stats], yerr=[[s[0] - s[1] for s in stats], [s[2] - s[0] for s in stats]],
+                    color=C.NV, marker="o", ms=3, lw=1.2, capsize=1.5, elinewidth=0.8)
         if len(ser):
             m, lo, hi = C.mean_ci(ser[col])
             ax.axhspan(lo, hi, color=C.BB_SER, alpha=0.18, lw=0, zorder=0)
@@ -67,7 +68,10 @@ def main():
             continue
         if p == "bblean_batched":
             threads = int(g.threads.iloc[0])
-        ax.plot(g.batch_size, g.seconds_min, color=C.QP[p]["color"], marker="o", lw=0.9, **C.overlay(p))
+        stats = [C.mean_ci([float(v) for v in str(r).split()]) for r in g.seconds_all]
+        ax.errorbar(g.batch_size, [s[0] for s in stats],
+                    yerr=[[s[0] - s[1] for s in stats], [s[2] - s[0] for s in stats]],
+                    color=C.QP[p]["color"], marker="o", ms=3, lw=1.2, capsize=1.5, elinewidth=0.8)
     ax.set_yscale("log")
     C.plain_log(ax)
     ax.set_ylabel("Wall time (s) ↓")
@@ -79,10 +83,8 @@ def main():
         a.grid(axis="x", visible=False)
 
     cpu = C.QP["bblean_batched"]["label"] + (f" ({threads} threads)" if threads else "")
-    hs = [Line2D([], [], color=C.QP["nvmolkit_batched"]["color"], marker="o", lw=0.9,
-                 label=C.QP["nvmolkit_batched"]["label"], **C.overlay("nvmolkit_batched")),
-          Line2D([], [], color=C.QP["bblean_batched"]["color"], marker="o", lw=0.9, label=cpu,
-                 **C.overlay("bblean_batched")),
+    hs = [Line2D([], [], color=C.NV, marker="o", ms=3, lw=1.2, label=C.QP["nvmolkit_batched"]["label"]),
+          Line2D([], [], color=C.OURS, marker="o", ms=3, lw=1.2, label=cpu),
           Line2D([], [], color=C.BB_SER, lw=1.2, label="bblean serial")]
     C.title(fig, f"Batch size, {C.DS_NAME[DS]}, k = {K:g}", y=0.975)
     fig.tight_layout(rect=(0, 0.035, 1, 0.99), h_pad=0.6)

@@ -21,6 +21,7 @@ DS=${DS:-chembl34}                        # library (one of the quality librarie
 ORDERS=${ORDERS:-"0 1 2 3 4 5 6 7 8 9"}   # input orders
 BATCH_SIZES=${BATCH_SIZES:-"1 4 16 64 256 512 1024 2048 4096 8192 16384 65536"}
 THREADS=${THREADS:-36}                    # CPU threads for bblean batched
+REPEATS=${REPEATS:-3}                     # timed repeats per batch size and implementation
 K=3.5
 
 cd "$(dirname "$0")/../.."
@@ -47,8 +48,8 @@ stage_timing() {
   out=$(python -c "from scripts.common import paths as P; print(P.BATCH_SIZE / 'timings.csv')") || exit 1
   run python $R/perf_inputs.py "$DS"
   for B in $BATCH_SIZES; do
-    run python $R/perf_run.py nvmolkit_batched "$DS" --k $K --batch-size "$B" --repeats 2 --out "$out"
-    run python $R/perf_run.py bblean_batched "$DS" --k $K --batch-size "$B" --threads "$THREADS" --repeats 2 --out "$out"
+    run python $R/perf_run.py nvmolkit_batched "$DS" --k $K --batch-size "$B" --repeats "$REPEATS" --out "$out"
+    run python $R/perf_run.py bblean_batched "$DS" --k $K --batch-size "$B" --threads "$THREADS" --repeats "$REPEATS" --out "$out"
   done
 }
 

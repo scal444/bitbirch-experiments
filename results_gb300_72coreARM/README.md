@@ -55,17 +55,19 @@ the build makes no difference to any quality number.
 The batched algorithm has one parameter that bblean serial doesn't: the batch size. nvMolKit's default is 1,024;
 every other result here uses 4,096. This scan runs both batched implementations on ChEMBL34 (k = 3.5) at 12 batch
 sizes from 1 to 65,536, on the 10 input orders for quality and on order 0 for time
-(`scripts/run/run_batch_size_scan.sh`; figure `plots/quality/primary/batch_size_chembl34`).
+(`scripts/run/run_batch_size_scan.sh`; figure `plots/quality/primary/batch_size_chembl34`). The figure's two quality panels show the nvMolKit batched
+labels only, since bblean batched gave the same clusters on every run; its time panel shows the mean and 95 %
+interval over the 3 timed repeats.
 
 Means over the 10 input orders (AMI with bblean serial: all molecules, the two runs on different orders, 90 pairs);
-times and memory from input order 0, best of 2:
+times and memory from input order 0, best of 3:
 
 | batch size | clusters | iSIM | scaffold purity | AMI, scaffolds | AMI, targets | AMI with bblean serial | nvMolKit batched, s | GPU memory, GiB | bblean batched (36 threads), s |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | 168,095 | 0.335 | 0.212 | 0.230 | 0.297 | 0.278 | 228.59 | 2.6 | 22.86 |
 | 4 | 169,980 | 0.335 | 0.216 | 0.233 | 0.294 | 0.275 | 64.41 | 2.4 | 17.09 |
-| 16 | 165,967 | 0.334 | 0.212 | 0.233 | 0.297 | 0.280 | 19.73 | 2.8 | 6.60 |
-| 64 | 166,899 | 0.335 | 0.213 | 0.233 | 0.300 | 0.280 | 6.44 | 2.4 | 3.15 |
+| 16 | 165,967 | 0.334 | 0.212 | 0.233 | 0.297 | 0.280 | 19.72 | 2.8 | 6.60 |
+| 64 | 166,899 | 0.335 | 0.213 | 0.233 | 0.300 | 0.280 | 6.43 | 2.4 | 3.15 |
 | 256 | 166,561 | 0.334 | 0.213 | 0.233 | 0.298 | 0.277 | 2.17 | 2.7 | 1.98 |
 | 512 | 171,188 | 0.334 | 0.212 | 0.228 | 0.293 | 0.277 | 1.65 | 2.5 | 2.09 |
 | 1,024 | 169,306 | 0.333 | 0.211 | 0.226 | 0.291 | 0.276 | 1.29 | 3.2 | 1.81 |
@@ -89,9 +91,9 @@ times and memory from input order 0, best of 2:
   too. Batch size 1 isn't bblean serial: the batched
   insertion gives slightly lower iSIM than serial at every batch size, 1 included.
 - **Time.** nvMolKit batched is fastest at 2,048 to 4,096 (1.13 s), 1.29 s at 1,024, and slower on both sides: small
-  batches mean many more rounds (6.4 s at 64, 229 s at 1), and from 8,192 up it slows to about 2.9 s. bblean batched
+  batches mean many more rounds (6.4 s at 64, 229 s at 1), and from 8,192 up it slows to about 2.9 s. Its repeats agree within 1 %. bblean batched
   at 36 threads stays between 1.7 and 2.1 s from 256 to 65,536 and gets close to bblean serial's time at batch
-  size 1.
+  size 1. Its repeats spread by up to 20 %: the first repeat in a process is the slower one.
 - **Memory.** GPU memory (pool peak plus the 0.57 GiB input) is 2.4 to 3.2 GiB up to 4,096 and grows with the batch
   size above that (11 GiB at 65,536). bblean batched's host memory doesn't depend on it (about 2 GiB).
 - **Choosing it.** On this library 1,024 to 4,096 is the range to use: the fastest on the GPU, with quality equal
@@ -191,7 +193,7 @@ The batch-size scan above (ChEMBL34, k = 3.5, branching factor 1024; batch sizes
 |---|---|---|
 | `quality.csv` | one row per batch size and input order (`batch_size`, `seed`): the quality columns of `data/quality/quality.csv`, computed on the nvMolKit batched labels, and `same_partition` (bblean batched gave the same clusters) | `scripts/metrics/batch_size_scan.py` |
 | `agreement.csv` | AMI / ARI between two runs on different input orders per batch size, columns as `data/quality/agreement.csv` with `batch_size` and `pair`: `serial_vs_batched` (bblean serial on `order_a`, batched on `order_b`, every a ≠ b) or `batched_vs_batched` (every a < b). The floor is in `data/quality/agreement.csv` | `scripts/metrics/batch_size_scan.py` |
-| `timings.csv` | one timed run per batch size and implementation (nvMolKit batched; bblean batched at 36 threads), input order 0, best of 2; columns as `data/timing/timings.csv` | `scripts/run/perf_run.py --batch-size B` |
+| `timings.csv` | one timed run per batch size and implementation (nvMolKit batched; bblean batched at 36 threads), input order 0, 3 timed repeats (`seconds_all`; `seconds_min` is the best); columns as `data/timing/timings.csv` | `scripts/run/perf_run.py --batch-size B` |
 
 ## data/timing/
 

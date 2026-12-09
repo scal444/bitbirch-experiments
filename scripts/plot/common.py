@@ -191,8 +191,8 @@ FIGURES = [
     ("batch_size_<ds>", "quality/primary",
      "Batch-size scan of the two batched implementations (identical clusters at every batch size), ChEMBL34, "
      "k = 3.5, three panels on one batch-size axis: within-cluster iSIM and scaffold purity (mean and 95 % "
-     "interval over input orders; bblean serial, which has no batch size, as a line and band) and wall time "
-     "(input order 0)", "data/batch_size/quality.csv, timings.csv; data/quality/by_run"),
+     "interval over input orders, from the nvMolKit batched labels; bblean serial, which has no batch size, as a "
+     "line and band) and wall time of both (input order 0, mean and 95 % interval over the timed repeats)", "data/batch_size/quality.csv, timings.csv; data/quality/by_run"),
     ("agreement_chembl34", "quality/secondary",
      "Agreement (AMI, ARI) between runs on different input orders, ChEMBL34, k = 3.5: each implementation against "
      "itself and against bblean serial, next to the floor (bblean serial against itself); all molecules and the 20 "
