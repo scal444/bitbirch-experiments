@@ -53,10 +53,9 @@ the build makes no difference to any quality number.
 ## Batch size
 
 The batched algorithm has one parameter that bblean serial doesn't: the batch size. nvMolKit's default is 1,024;
-every other result here uses 4,096. This scan runs both batched implementations on ChEMBL34 (k = 3.5) at 13 batch
-sizes from 1 to 262,144, on the 10 input orders for quality and on order 0 for time
-(`scripts/run/run_batch_size_scan.sh`; figures `plots/quality/secondary/batch_size_*`,
-`plots/timing/secondary/batch_size_*`).
+every other result here uses 4,096. This scan runs both batched implementations on ChEMBL34 (k = 3.5) at 12 batch
+sizes from 1 to 65,536, on the 10 input orders for quality and on order 0 for time
+(`scripts/run/run_batch_size_scan.sh`; figure `plots/quality/primary/batch_size_chembl34`).
 
 Means over the 10 input orders (AMI with bblean serial: all molecules, the two runs on different orders, 90 pairs);
 times and memory from input order 0, best of 2:
@@ -75,11 +74,10 @@ times and memory from input order 0, best of 2:
 | 8,192 | 166,327 | 0.329 | 0.207 | 0.222 | 0.285 | 0.270 | 1.71 | 3.5 | 1.86 |
 | 16,384 | 159,596 | 0.327 | 0.206 | 0.225 | 0.288 | 0.270 | 2.87 | 4.4 | 1.83 |
 | 65,536 | 141,878 | 0.323 | 0.198 | 0.224 | 0.292 | 0.270 | 2.94 | 11.1 | 1.91 |
-| 262,144 | 129,594 | 0.312 | 0.186 | 0.216 | 0.286 | 0.259 | 3.00 | 28.3 | 2.58 |
 | bblean serial | 175,173 | 0.337 | 0.213 | 0.226 | 0.295 | 0.280 (floor) | | | 25.77 (1 thread) |
 
 - **Same clusters from both implementations at every batch size**: bblean batched and nvMolKit batched give the same
-  partition on all 130 runs (13 batch sizes × 10 orders).
+  partition on all 120 runs (12 batch sizes × 10 orders).
 - **One run says little about the batch size.** For one input order the cluster count moves by tens of thousands
   from one batch size to the next with no pattern (order 0: between 147,213 and 185,631 for batch sizes 1 to 16,384).
   Changing the input order at a fixed batch size moves it just as much (batch size 4,096: 151,137 to 173,602 over
@@ -87,7 +85,7 @@ times and memory from input order 0, best of 2:
   0 is this run-to-run spread; over the 10 orders the means are 169,306 and 162,010.
 - **Quality changes little from 1 to 4,096 and drops above.** Up to 4,096 within-cluster iSIM goes from 0.335 to
   0.332 and the other measures stay within the spread between input orders. From 8,192 up, iSIM and scaffold purity
-  fall faster and at 65,536 and above the clusters get fewer; AMI with scaffolds and with bblean serial are lower
+  fall faster and at 65,536 the clusters get fewer; AMI with scaffolds and with bblean serial are lower
   too. Batch size 1 isn't bblean serial: the batched
   insertion gives slightly lower iSIM than serial at every batch size, 1 included.
 - **Time.** nvMolKit batched is fastest at 2,048 to 4,096 (1.13 s), 1.29 s at 1,024, and slower on both sides: small
@@ -95,7 +93,7 @@ times and memory from input order 0, best of 2:
   at 36 threads stays between 1.7 and 2.1 s from 256 to 65,536 and gets close to bblean serial's time at batch
   size 1.
 - **Memory.** GPU memory (pool peak plus the 0.57 GiB input) is 2.4 to 3.2 GiB up to 4,096 and grows with the batch
-  size above that (28 GiB at 262,144). bblean batched's host memory doesn't depend on it (about 2 GiB).
+  size above that (11 GiB at 65,536). bblean batched's host memory doesn't depend on it (about 2 GiB).
 - **Choosing it.** On this library 1,024 to 4,096 is the range to use: the fastest on the GPU, with quality equal
   to any smaller batch size. This is one library of 2.4M molecules; the scan wasn't repeated at other sizes.
 
@@ -187,7 +185,7 @@ isim, label_mtime` for the 20 largest clusters. `size_bins.csv`: `clusters` and 
 ## data/batch_size/
 
 The batch-size scan above (ChEMBL34, k = 3.5, branching factor 1024; batch sizes 1, 4, 16, 64, 256, 512, 1,024,
-2,048, 4,096, 8,192, 16,384, 65,536, 262,144). All nvMolKit labels of the scan are from commit 763b923.
+2,048, 4,096, 8,192, 16,384, 65,536). All nvMolKit labels of the scan are from commit 763b923.
 
 | file | what | made by |
 |---|---|---|

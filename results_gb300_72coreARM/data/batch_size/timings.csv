@@ -23,5 +23,3 @@ nvmolkit_batched,chembl34,2409133,3.5,0.25378,1024,16384,,,2,2.8707,2.8707 2.882
 bblean_batched,chembl34,2409133,3.5,0.25378,1024,16384,36,,2,1.829,2.1747 1.8290,160855,2.104,0.574,,,/localhome/local-kboyd/experiments/bitbirch-techreport-build/bblean-tree-batched,bdad1b3,,2026-12-08T21:07:59
 nvmolkit_batched,chembl34,2409133,3.5,0.25378,1024,65536,,,2,2.9355,2.9355 2.9537,136888,1.293,0.574,10.573,0.574,/localhome/local-kboyd/experiments/bitbirch-techreport-build/py-main,763b923,,2026-12-08T21:08:08
 bblean_batched,chembl34,2409133,3.5,0.25378,1024,65536,36,,2,1.9138,2.2044 1.9138,136888,1.924,0.574,,,/localhome/local-kboyd/experiments/bitbirch-techreport-build/bblean-tree-batched,bdad1b3,,2026-12-08T21:08:14
-nvmolkit_batched,chembl34,2409133,3.5,0.25378,1024,262144,,,2,2.9969,2.9969 3.0121,125250,1.291,0.574,27.714,0.574,/localhome/local-kboyd/experiments/bitbirch-techreport-build/py-main,763b923,,2026-12-08T21:08:23
-bblean_batched,chembl34,2409133,3.5,0.25378,1024,262144,36,,2,2.5752,2.7992 2.5752,125250,1.825,0.574,,,/localhome/local-kboyd/experiments/bitbirch-techreport-build/bblean-tree-batched,bdad1b3,,2026-12-08T21:08:30

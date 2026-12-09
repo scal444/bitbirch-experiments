@@ -6,6 +6,7 @@ Written by `python scripts/plot/make_all.py`. Each figure is a .png in `plots/<t
 
 | figure | what it shows | data |
 |---|---|---|
+| `quality/primary/batch_size_chembl34` | Batch-size scan of the two batched implementations (identical clusters at every batch size), ChEMBL34, k = 3.5, three panels on one batch-size axis: within-cluster iSIM and scaffold purity (mean and 95 % interval over input orders; bblean serial, which has no batch size, as a line and band) and wall time (input order 0) | data/batch_size/quality.csv, timings.csv; data/quality/by_run |
 | `quality/primary/quality_chembl34` | Cluster quality against chemistry (iSIM, scaffold purity, singletons, AMI and ARI with Murcko scaffolds and ChEMBL targets) of the four implementations on ChEMBL34, k = 3.5: mean and 95 % interval over input orders | data/quality/by_run, by_run_earlier_labels |
 
 ## quality / secondary
@@ -15,8 +16,6 @@ Written by `python scripts/plot/make_all.py`. Each figure is a .png in `plots/<t
 | `quality/secondary/agreement_by_library` | Agreement between runs (as agreement_chembl34) for every library, k = 3.5 | data/quality/agreement.csv |
 | `quality/secondary/agreement_chembl34` | Agreement (AMI, ARI) between runs on different input orders, ChEMBL34, k = 3.5: each implementation against itself and against bblean serial, next to the floor (bblean serial against itself); all molecules and the 20 and 50 largest clusters; mean and 95 % interval over pairs of orders | data/quality/agreement.csv |
 | `quality/secondary/agreement_vs_k` | Agreement between runs against k (3, 3.5, 4) for every library, means joined along k | data/quality/agreement.csv |
-| `quality/secondary/batch_size_agreement_chembl34` | Batch-size scan: AMI between bblean serial and batched runs on different input orders against the batch size (all molecules, 20 and 50 largest clusters); mean and 95 % interval over pairs of orders; the floor (bblean serial against itself) as a line and band | data/batch_size/agreement.csv; data/quality/agreement.csv |
-| `quality/secondary/batch_size_quality_chembl34` | Batch-size scan of the two batched implementations (identical clusters at every batch size), ChEMBL34, k = 3.5: clusters, singletons, iSIM, scaffold purity and AMI with scaffolds and targets against the batch size; mean and 95 % interval over input orders; bblean serial (no batch size) as a line with its 95 % interval as a band | data/batch_size/quality.csv; data/quality/by_run |
 | `quality/secondary/quality_by_library` | Quality against chemistry (as quality_chembl34) for every library | data/quality/by_run, by_run_earlier_labels |
 | `quality/secondary/quality_vs_k` | Quality against k for every library (mean and 95 % interval) | data/quality/by_run, by_run_earlier_labels |
 | `quality/secondary/refinement_chembl34` | Quality on ChEMBL34 before and after 10 passes of bblean's recluster refinement | data/refinement/quality_chembl34.csv |
@@ -81,8 +80,6 @@ Written by `python scripts/plot/make_all.py`. Each figure is a .png in `plots/<t
 
 | figure | what it shows | data |
 |---|---|---|
-| `timing/secondary/batch_size_memory_chembl34` | Peak memory against the batch size on ChEMBL34: GPU pool plus input for nvMolKit batched, host peak for bblean batched | data/batch_size/timings.csv |
-| `timing/secondary/batch_size_time_chembl34` | Wall time against the batch size on ChEMBL34 (input order 0): nvMolKit batched, bblean batched at 36 threads; bblean serial (no batch size) as a line | data/batch_size/timings.csv; data/timing/timings.csv |
 | `timing/secondary/memory_zinc20` | Peak memory against size, ZINC20 subsets | data/timing/timings.csv |
 | `timing/secondary/time_vs_workers_chembl34` | Clustering time against CPU threads / processes on ChEMBL34 | data/timing/timings.csv |
 

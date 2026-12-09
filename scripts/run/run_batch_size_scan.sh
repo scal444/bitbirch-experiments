@@ -19,7 +19,7 @@
 # Settings (environment variables):
 DS=${DS:-chembl34}                        # library (one of the quality libraries that is also a timing set)
 ORDERS=${ORDERS:-"0 1 2 3 4 5 6 7 8 9"}   # input orders
-BATCH_SIZES=${BATCH_SIZES:-"1 4 16 64 256 512 1024 2048 4096 8192 16384 65536 262144"}
+BATCH_SIZES=${BATCH_SIZES:-"1 4 16 64 256 512 1024 2048 4096 8192 16384 65536"}
 THREADS=${THREADS:-36}                    # CPU threads for bblean batched
 K=3.5
 
